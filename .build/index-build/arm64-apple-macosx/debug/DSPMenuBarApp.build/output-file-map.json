@@ -1,0 +1,75 @@
+{
+  "": {
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/primary.swiftdeps"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/AudioDeviceManager.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/AudioDeviceManager.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/AudioDeviceManager.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/AudioDeviceManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/AudioDeviceManager.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/AudioDeviceManager.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/CamillaConfigManager.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaConfigManager.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaConfigManager.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaConfigManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaConfigManager.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaConfigManager.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/CamillaDSPController.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaDSPController.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaDSPController.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaDSPController~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaDSPController.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/CamillaDSPController.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/ContentView.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/ContentView.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/ContentView.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/ContentView~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/ContentView.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/ContentView.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/DSPMenuBarApp.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/DSPMenuBarApp.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/DSPMenuBarApp.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/DSPMenuBarApp~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/DSPMenuBarApp.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/DSPMenuBarApp.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/EqualizerCurve.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerCurve.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerCurve.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerCurve~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerCurve.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerCurve.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/EqualizerModel.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerModel.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerModel.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerModel~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerModel.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerModel.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/EqualizerPanel.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerPanel.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerPanel.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerPanel~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerPanel.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/EqualizerPanel.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/FFTAudioMonitor.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/FFTAudioMonitor.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/FFTAudioMonitor.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/FFTAudioMonitor~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/FFTAudioMonitor.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/FFTAudioMonitor.dia"
+  },
+  "/Users/simonbader/coding_local/DSP_App/Sources/DSPMenuBarApp/VisualizerPanel.swift": {
+    "dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/VisualizerPanel.d",
+    "object": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/VisualizerPanel.swift.o",
+    "swiftmodule": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/VisualizerPanel~partial.swiftmodule",
+    "swift-dependencies": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/VisualizerPanel.swiftdeps",
+    "diagnostics": "/Users/simonbader/coding_local/DSP_App/.build/index-build/arm64-apple-macosx/debug/DSPMenuBarApp.build/VisualizerPanel.dia"
+  }
+}
