@@ -1,13 +1,17 @@
 import SwiftUI
 
 struct EqualizerCurve: View {
+    @State private var activeBandID: Int?
+
     let bands: [EQBand]
     let minGain: Double
     let maxGain: Double
     let size: CGSize
+    let onGainChange: (Int, Double) -> Void
 
     var body: some View {
         let points = bandPoints(in: size)
+        let indexedBands = Array(zip(bands, points))
 
         ZStack {
             filledCurvePath(points: points, size: size)
@@ -40,8 +44,48 @@ struct EqualizerCurve: View {
                 )
                 .shadow(color: Color(hex: 0x38BDF8).opacity(0.55), radius: 8, y: 2)
                 .shadow(color: Color(hex: 0xFF0099).opacity(0.24), radius: 14, y: 4)
+
+            ForEach(indexedBands, id: \.0.id) { band, point in
+                EQCurveKnob(isActive: activeBandID == band.id)
+                    .position(point)
+                    .allowsHitTesting(false)
+                    .help("\(band.displayFrequency) Hz \(String(format: "%.1f", band.gain)) dB")
+            }
+
+            Rectangle()
+                .fill(Color.white.opacity(0.001))
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0, coordinateSpace: .named("equalizerCurve"))
+                        .onChanged { value in
+                            guard let band = activeBand(for: value.location.x, points: points) else {
+                                return
+                            }
+                            activeBandID = band.id
+                            onGainChange(band.id, gain(forY: value.location.y, height: size.height))
+                        }
+                        .onEnded { _ in
+                            activeBandID = nil
+                        }
+                )
         }
         .contentShape(Rectangle())
+        .coordinateSpace(name: "equalizerCurve")
+    }
+
+    private func activeBand(for x: CGFloat, points: [CGPoint]) -> EQBand? {
+        if let activeBandID,
+           let activeBand = bands.first(where: { $0.id == activeBandID }) {
+            return activeBand
+        }
+
+        guard let nearest = Array(zip(bands, points)).min(by: {
+            abs($0.1.x - x) < abs($1.1.x - x)
+        }) else {
+            return nil
+        }
+
+        return nearest.0
     }
 
     private func bandPoints(in size: CGSize) -> [CGPoint] {
@@ -57,6 +101,13 @@ struct EqualizerCurve: View {
     private func y(forGain gain: Double, height: CGFloat) -> CGFloat {
         let normalized = (gain - minGain) / (maxGain - minGain)
         return height * CGFloat(1 - normalized)
+    }
+
+    private func gain(forY y: CGFloat, height: CGFloat) -> Double {
+        guard height > 0 else { return 0 }
+        let clampedY = min(max(y, 0), height)
+        let normalized = 1 - Double(clampedY / height)
+        return minGain + normalized * (maxGain - minGain)
     }
 
     private func curvePath(points: [CGPoint]) -> Path {
@@ -93,6 +144,24 @@ struct EqualizerCurve: View {
         path.addLine(to: CGPoint(x: first.x, y: size.height))
         path.closeSubpath()
         return path
+    }
+}
+
+private struct EQCurveKnob: View {
+    let isActive: Bool
+
+    var body: some View {
+        Circle()
+            .fill(.white)
+            .overlay(alignment: .topLeading) {
+                Circle()
+                    .fill(.white.opacity(0.78))
+                    .frame(width: 3.5, height: 3.5)
+                    .offset(x: 3, y: 3)
+            }
+            .frame(width: isActive ? 18 : 12, height: isActive ? 18 : 12)
+            .shadow(color: .black.opacity(isActive ? 0.18 : 0.32), radius: isActive ? 3 : 4, y: 2)
+            .animation(.spring(response: 0.18, dampingFraction: 0.78), value: isActive)
     }
 }
 

@@ -46,6 +46,7 @@ final class EqualizerModel: ObservableObject {
     let captureDeviceName = AudioDeviceManager.blackHoleDeviceName
 
     private let configManager: CamillaConfigManager
+    private var resetTask: Task<Void, Never>?
 
     init(configManager: CamillaConfigManager = .default) {
         self.configManager = configManager
@@ -63,6 +64,7 @@ final class EqualizerModel: ObservableObject {
     }
 
     func setGain(for id: Int, gain: Double) {
+        resetTask?.cancel()
         guard let index = bands.firstIndex(where: { $0.id == id }) else { return }
         let clamped = min(max(gain, minGain), maxGain)
         guard abs(bands[index].gain - clamped) >= 0.01 else { return }
@@ -70,8 +72,41 @@ final class EqualizerModel: ObservableObject {
     }
 
     func reset() {
-        for index in bands.indices {
-            bands[index].gain = 0
+        resetTask?.cancel()
+        bands = bands.map { band in
+            var resetBand = band
+            resetBand.gain = 0
+            return resetBand
+        }
+    }
+
+    func resetAnimated(duration: Double = 0.28) {
+        resetTask?.cancel()
+
+        let startBands = bands
+        let frameCount = max(1, Int((duration * 60).rounded()))
+
+        resetTask = Task { @MainActor in
+            for frame in 1...frameCount {
+                guard !Task.isCancelled else { return }
+
+                let progress = Double(frame) / Double(frameCount)
+                let eased = 0.5 - 0.5 * cos(progress * .pi)
+                bands = startBands.map { band in
+                    var nextBand = band
+                    nextBand.gain = band.gain * (1 - eased)
+                    return nextBand
+                }
+
+                try? await Task.sleep(nanoseconds: 16_666_667)
+            }
+
+            bands = startBands.map { band in
+                var nextBand = band
+                nextBand.gain = 0
+                return nextBand
+            }
+            resetTask = nil
         }
     }
 
