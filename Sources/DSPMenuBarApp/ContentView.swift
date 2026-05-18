@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
@@ -22,42 +23,26 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background {
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.02, green: 0.035, blue: 0.07),
-                        Color(red: 0.04, green: 0.015, blue: 0.08),
-                        Color(red: 0.01, green: 0.055, blue: 0.09),
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .opacity(0.72)
-
-                LinearGradient(
-                    colors: [
-                        .white.opacity(0.14),
-                        .clear,
-                        Color(hex: 0x38BDF8).opacity(0.08),
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
+            WindowBlurBackground(alpha: 0.7)
+                .ignoresSafeArea()
         }
+        .background(WindowChromeConfigurator())
         .onChange(of: eqModel.bands) { bands in
             fftMonitor.updateEQBands(bands)
         }
         .onChange(of: eqModel.outputGainDB) { gain in
             fftMonitor.updateOutputGain(gain)
         }
+        .onChange(of: eqModel.selectedPlaybackDevice) { device in
+            fftMonitor.updatePlaybackDevice(device)
+        }
         .onAppear {
+            fftMonitor.start()
+            eqModel.writeCurrentConfiguration()
             eqModel.refreshOutputDevices()
             fftMonitor.updateEQBands(eqModel.bands)
             fftMonitor.updateOutputGain(eqModel.outputGainDB)
+            fftMonitor.updatePlaybackDevice(eqModel.selectedPlaybackDevice)
         }
     }
 }
@@ -120,14 +105,121 @@ private struct RoutingPanel: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
-        .background {
-            LinearGradient(
-                colors: [.white.opacity(0.11), .white.opacity(0.035)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .overlay(.ultraThinMaterial.opacity(0.32))
+        .background(Color.white.opacity(0.055))
+    }
+}
+
+private struct WindowBlurBackground: NSViewRepresentable {
+    let alpha: CGFloat
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        // .underWindowBackground ist die moderne Basis für das Liquid-Glass-System
+        view.material = .underWindowBackground 
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        nsView.alphaValue = alpha
+    }
+}
+
+private struct WindowChromeConfigurator: NSViewRepresentable {
+    final class Coordinator {
+        private var observers: [NSObjectProtocol] = []
+
+        func startObserving(from view: NSView) {
+            guard observers.isEmpty else { return }
+
+            let center = NotificationCenter.default
+            observers = [
+                center.addObserver(
+                    forName: NSWindow.didBecomeKeyNotification,
+                    object: nil,
+                    queue: .main
+                ) { _ in
+                    Self.configureAllAppWindows()
+                },
+                center.addObserver(
+                    forName: NSWindow.didUpdateNotification,
+                    object: nil,
+                    queue: .main
+                ) { _ in
+                    Self.configureAllAppWindows()
+                },
+            ]
+
+            Self.configureWindow(from: view)
+            Self.configureAllAppWindows()
         }
+
+        deinit {
+            for observer in observers {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+
+        static func configureWindow(from view: NSView) {
+            DispatchQueue.main.async {
+                guard let window = view.window else {
+                    configureAllAppWindows()
+                    return
+                }
+                configure(window)
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                if let window = view.window {
+                    configure(window)
+                } else {
+                    configureAllAppWindows()
+                }
+            }
+        }
+
+        static func configureAllAppWindows() {
+            NSApplication.shared.windows.forEach(configure)
+        }
+
+        private static func configure(_ window: NSWindow) {
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            window.appearance = NSAppearance(named: .darkAqua)
+            window.contentView?.wantsLayer = true
+            window.contentView?.layer?.backgroundColor = NSColor.clear.cgColor
+
+            if let frameView = window.contentView?.superview {
+                makeViewTreeTransparent(frameView)
+            } else if let contentView = window.contentView {
+                makeViewTreeTransparent(contentView)
+            }
+        }
+
+        private static func makeViewTreeTransparent(_ view: NSView) {
+            if !(view is NSVisualEffectView) {
+                view.wantsLayer = true
+                view.layer?.backgroundColor = NSColor.clear.cgColor
+            }
+
+            view.subviews.forEach(makeViewTreeTransparent)
+        }
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.startObserving(from: view)
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.startObserving(from: nsView)
+        Coordinator.configureWindow(from: nsView)
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
     }
 }
 

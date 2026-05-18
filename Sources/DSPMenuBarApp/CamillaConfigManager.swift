@@ -6,6 +6,10 @@ struct CamillaConfiguration {
     let sampleRate: Int
     let outputGainDB: Double
     let bands: [EQBand]
+
+    var routeKey: String {
+        "\(captureDeviceName)|\(playbackDeviceName)|\(sampleRate)"
+    }
 }
 
 final class CamillaConfigManager {
@@ -17,7 +21,12 @@ final class CamillaConfigManager {
     private let directory: URL
     private let fileName: String
     private let queue = DispatchQueue(label: "com.local.dsp-menu.config-writer")
-    private var pendingWorkItem: DispatchWorkItem?
+    private var pendingWriteWorkItem: DispatchWorkItem?
+    private var pendingReloadWorkItem: DispatchWorkItem?
+    private var lastRouteKey: String?
+
+    private let writeDebounce: TimeInterval = 0.12
+    private let reloadDebounce: TimeInterval = 0.65
 
     init(directory: URL, fileName: String = "camilladsp.yml") {
         self.directory = directory
@@ -27,26 +36,32 @@ final class CamillaConfigManager {
     func scheduleWrite(configuration: CamillaConfiguration) {
         let snapshot = configuration
         queue.async { [weak self] in
-            self?.pendingWorkItem?.cancel()
+            guard let self else { return }
+            self.pendingWriteWorkItem?.cancel()
 
             let item = DispatchWorkItem { [weak self] in
-                self?.write(configuration: snapshot)
+                self?.write(configuration: snapshot, reloadImmediatelyOnRouteChange: true)
             }
 
-            self?.pendingWorkItem = item
-            self?.queue.asyncAfter(deadline: .now() + 0.04, execute: item)
+            self.pendingWriteWorkItem = item
+            self.queue.asyncAfter(deadline: .now() + self.writeDebounce, execute: item)
         }
     }
 
     func writeNow(configuration: CamillaConfiguration) {
         let snapshot = configuration
         queue.async { [weak self] in
-            self?.pendingWorkItem?.cancel()
-            self?.write(configuration: snapshot)
+            self?.pendingWriteWorkItem?.cancel()
+            self?.pendingReloadWorkItem?.cancel()
+            self?.write(configuration: snapshot, reloadImmediatelyOnRouteChange: true, forceImmediateReload: true)
         }
     }
 
-    private func write(configuration: CamillaConfiguration) {
+    private func write(
+        configuration: CamillaConfiguration,
+        reloadImmediatelyOnRouteChange: Bool,
+        forceImmediateReload: Bool = false
+    ) {
         do {
             try FileManager.default.createDirectory(
                 at: directory,
@@ -56,10 +71,31 @@ final class CamillaConfigManager {
             let url = directory.appendingPathComponent(fileName)
             let yaml = Self.makeYAML(configuration: configuration)
             try yaml.writeAtomically(to: url)
-            CamillaDSPController.shared.startOrReload(configURL: url)
+
+            let routeKey = configuration.routeKey
+            let routeChanged = routeKey != lastRouteKey
+            lastRouteKey = routeKey
+
+            if forceImmediateReload || (reloadImmediatelyOnRouteChange && routeChanged) {
+                pendingReloadWorkItem?.cancel()
+                CamillaDSPController.shared.startOrReload(configURL: url)
+            } else {
+                scheduleDebouncedReload(configURL: url)
+            }
         } catch {
             NSLog("DSPMenuBarApp: failed to write CamillaDSP config: \(error.localizedDescription)")
         }
+    }
+
+    private func scheduleDebouncedReload(configURL: URL) {
+        pendingReloadWorkItem?.cancel()
+
+        let item = DispatchWorkItem {
+            CamillaDSPController.shared.startOrReload(configURL: configURL)
+        }
+
+        pendingReloadWorkItem = item
+        queue.asyncAfter(deadline: .now() + reloadDebounce, execute: item)
     }
 
     static func makeYAML(configuration: CamillaConfiguration) -> String {

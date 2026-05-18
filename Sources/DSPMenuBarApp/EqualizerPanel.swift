@@ -33,10 +33,14 @@ struct EqualizerPanel: View {
                         bands: model.bands,
                         minGain: model.minGain,
                         maxGain: model.maxGain,
-                        size: proxy.size
-                    ) { id, gain in
-                        model.setGain(for: id, gain: gain)
-                    }
+                        size: proxy.size,
+                        onGainChange: { id, gain in
+                            model.setGain(for: id, gain: gain)
+                        },
+                        onGainChangeAnimated: { id, gain in
+                            model.setGainAnimated(for: id, gain: gain)
+                        }
+                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

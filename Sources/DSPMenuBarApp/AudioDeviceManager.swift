@@ -1,4 +1,5 @@
 import AudioToolbox
+import AVFoundation
 import CoreAudio
 import Foundation
 
@@ -25,10 +26,18 @@ enum AudioDeviceManager {
     }
 
     static func defaultOutputDevice() -> AudioDevice? {
+        defaultDevice(selector: kAudioHardwarePropertyDefaultOutputDevice)
+    }
+
+    static func defaultSystemOutputDevice() -> AudioDevice? {
+        defaultDevice(selector: kAudioHardwarePropertyDefaultSystemOutputDevice)
+    }
+
+    private static func defaultDevice(selector: AudioObjectPropertySelector) -> AudioDevice? {
         var deviceID = AudioDeviceID()
         var size = UInt32(MemoryLayout<AudioDeviceID>.size)
         var address = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mSelector: selector,
             mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain
         )
@@ -43,7 +52,7 @@ enum AudioDeviceManager {
         )
 
         guard status == noErr, let name = deviceName(deviceID: deviceID) else {
-            return outputDevices().first
+            return nil
         }
 
         return AudioDevice(id: deviceID, name: name)
@@ -101,6 +110,82 @@ enum AudioDeviceManager {
 
         return Int(sampleRate.rounded())
     }
+
+    static func inputDeviceFormat(for device: AudioDevice) -> AVAudioFormat? {
+        guard let streamID = firstStreamID(deviceID: device.id, scope: kAudioDevicePropertyScopeInput) else {
+            return fallbackStereoInputFormat(for: device)
+        }
+
+        var format = AudioStreamBasicDescription()
+        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioStreamPropertyVirtualFormat,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+
+        let status = AudioObjectGetPropertyData(
+            streamID,
+            &address,
+            0,
+            nil,
+            &size,
+            &format
+        )
+
+        guard status == noErr, format.mSampleRate > 0, format.mChannelsPerFrame > 0 else {
+            return fallbackStereoInputFormat(for: device)
+        }
+
+        return AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: format.mSampleRate,
+            channels: format.mChannelsPerFrame,
+            interleaved: false
+        )
+    }
+
+    static func isLikelyBluetoothDevice(_ device: AudioDevice) -> Bool {
+        let lowercasedName = device.name.lowercased()
+        if lowercasedName.contains("airpods")
+            || lowercasedName.contains("bose")
+            || lowercasedName.contains("beats")
+            || lowercasedName.contains("sony")
+            || lowercasedName.contains("jbl")
+            || lowercasedName.contains("wh-")
+            || lowercasedName.contains("qc")
+        {
+            return true
+        }
+
+        return outputDeviceTransportType(for: device) == kAudioDeviceTransportTypeBluetooth
+    }
+
+    private static func outputDeviceTransportType(for device: AudioDevice) -> UInt32? {
+        var transportType = UInt32()
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyTransportType,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+
+        let status = AudioObjectGetPropertyData(
+            device.id,
+            &address,
+            0,
+            nil,
+            &size,
+            &transportType
+        )
+
+        guard status == noErr else {
+            return nil
+        }
+
+        return transportType
+    }
+
 
     static func setBlackHoleVolumeToMaximum() -> Bool {
         guard
@@ -232,5 +317,41 @@ enum AudioDeviceManager {
         var dataSize: UInt32 = 0
         return AudioObjectGetPropertyDataSize(deviceID, &address, 0, nil, &dataSize) == noErr
             && dataSize > 0
+    }
+
+    private static func firstStreamID(deviceID: AudioDeviceID, scope: AudioObjectPropertyScope) -> AudioStreamID? {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyStreams,
+            mScope: scope,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var dataSize: UInt32 = 0
+
+        guard
+            AudioObjectGetPropertyDataSize(deviceID, &address, 0, nil, &dataSize) == noErr,
+            dataSize >= UInt32(MemoryLayout<AudioStreamID>.size)
+        else {
+            return nil
+        }
+
+        let count = Int(dataSize) / MemoryLayout<AudioStreamID>.size
+        var streams = [AudioStreamID](repeating: 0, count: count)
+        guard
+            AudioObjectGetPropertyData(deviceID, &address, 0, nil, &dataSize, &streams) == noErr
+        else {
+            return nil
+        }
+
+        return streams.first
+    }
+
+    private static func fallbackStereoInputFormat(for device: AudioDevice) -> AVAudioFormat? {
+        let sampleRate = Double(nominalSampleRate(for: device) ?? 44_100)
+        return AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: sampleRate,
+            channels: 2,
+            interleaved: false
+        )
     }
 }

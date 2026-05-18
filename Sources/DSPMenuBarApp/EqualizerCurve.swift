@@ -2,12 +2,14 @@ import SwiftUI
 
 struct EqualizerCurve: View {
     @State private var activeBandID: Int?
+    @State private var didDrag = false
 
     let bands: [EQBand]
     let minGain: Double
     let maxGain: Double
     let size: CGSize
     let onGainChange: (Int, Double) -> Void
+    let onGainChangeAnimated: (Int, Double) -> Void
 
     var body: some View {
         let points = bandPoints(in: size)
@@ -42,8 +44,6 @@ struct EqualizerCurve: View {
                     ),
                     style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
                 )
-                .shadow(color: Color(hex: 0x38BDF8).opacity(0.55), radius: 8, y: 2)
-                .shadow(color: Color(hex: 0xFF0099).opacity(0.24), radius: 14, y: 4)
 
             ForEach(indexedBands, id: \.0.id) { band, point in
                 EQCurveKnob(isActive: activeBandID == band.id)
@@ -62,10 +62,24 @@ struct EqualizerCurve: View {
                                 return
                             }
                             activeBandID = band.id
+                            let distance = hypot(value.translation.width, value.translation.height)
+                            guard distance > 3 else { return }
+
+                            didDrag = true
                             onGainChange(band.id, gain(forY: value.location.y, height: size.height))
                         }
-                        .onEnded { _ in
+                        .onEnded { value in
+                            if let band = activeBand(for: value.location.x, points: points) {
+                                let targetGain = gain(forY: value.location.y, height: size.height)
+                                if didDrag {
+                                    onGainChange(band.id, targetGain)
+                                } else {
+                                    onGainChangeAnimated(band.id, targetGain)
+                                }
+                            }
+
                             activeBandID = nil
+                            didDrag = false
                         }
                 )
         }
@@ -153,14 +167,7 @@ private struct EQCurveKnob: View {
     var body: some View {
         Circle()
             .fill(.white)
-            .overlay(alignment: .topLeading) {
-                Circle()
-                    .fill(.white.opacity(0.78))
-                    .frame(width: 3.5, height: 3.5)
-                    .offset(x: 3, y: 3)
-            }
             .frame(width: isActive ? 18 : 12, height: isActive ? 18 : 12)
-            .shadow(color: .black.opacity(isActive ? 0.18 : 0.32), radius: isActive ? 3 : 4, y: 2)
             .animation(.spring(response: 0.18, dampingFraction: 0.78), value: isActive)
     }
 }

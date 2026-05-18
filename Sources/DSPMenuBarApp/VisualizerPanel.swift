@@ -19,54 +19,22 @@ struct VisualizerPanel: View {
             }
 
             ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.02, green: 0.05, blue: 0.11).opacity(0.72),
-                        Color(red: 0.03, green: 0.015, blue: 0.07).opacity(0.82),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .opacity(0.18)
-
-                LinearGradient(
-                    colors: [
-                        .white.opacity(0.16),
-                        .clear,
-                        Color(hex: 0x38BDF8).opacity(0.08),
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                Color.black.opacity(0.16)
 
                 Canvas { context, size in
                     drawBars(context: &context, size: size)
                 }
             }
+            .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
+            .layoutPriority(1)
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
-                    .stroke(
-                        LinearGradient(
-                            colors: [.white.opacity(0.24), .white.opacity(0.06)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
+                    .stroke(.white.opacity(0.14), lineWidth: 1)
             )
         }
         .padding(18)
-        .background {
-            LinearGradient(
-                colors: [.white.opacity(0.08), .white.opacity(0.025)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
+        .background(Color.white.opacity(0.035))
     }
 
     private func drawBars(context: inout GraphicsContext, size: CGSize) {
@@ -80,10 +48,10 @@ struct VisualizerPanel: View {
         let gapPixels = min(preferredGapPixels, maxGapPixels)
         let totalBarPixels = max(0, totalPixels - gapPixels * (count - 1))
         let gradient = Gradient(stops: [
-            .init(color: Color(hex: 0x38BDF8), location: 0.0),
-            .init(color: Color(hex: 0x4F46E5), location: 0.30),
-            .init(color: Color(hex: 0xC546E5), location: 0.50),
-            .init(color: Color(hex: 0xFF0099), location: 1.0),
+            .init(color: Color(hex: 0x38BDF8).opacity(0.78), location: 0.0),
+            .init(color: Color(hex: 0x4F46E5).opacity(0.74), location: 0.40),
+            .init(color: Color(hex: 0xC546E5).opacity(0.78), location: 0.80),
+            .init(color: Color(hex: 0xFF0099).opacity(0.84), location: 1.0),
         ])
 
         for index in levels.indices {
